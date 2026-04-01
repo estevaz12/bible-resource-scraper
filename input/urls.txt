@@ -1,0 +1,3 @@
+# One BibleProject URL per line. Lines starting with # are ignored.
+# Example (uncomment and replace with a real episode URL):
+# https://bibleproject.com/podcasts/genesis-1/

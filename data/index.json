@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "lastRun": "2026-04-01T21:17:55.809Z",
+  "entries": {
+    "https://d1bsmz3sdihplr.cloudfront.net/media/Transcripts/22%20Obadiah.pdf": {
+      "localFile": "downloads/individual/bibleproject/direct/22%20obadiah-632111ad73.pdf",
+      "title": "22%20Obadiah",
+      "category": "direct",
+      "type": "transcript",
+      "source": "direct",
+      "fileSize": 293371,
+      "downloadedAt": "2026-04-01T21:17:55.809Z"
+    }
+  },
+  "discoveredPages": {
+    "podcast-episodes": [],
+    "podcast-episodes-no-transcript": {},
+    "classroom-classes": [
+      "messianic-torah",
+      "rise-of-the-messiah",
+      "ephesians",
+      "1-corinthians-lucy-peppiatt",
+      "joseph",
+      "jacob",
+      "abraham",
+      "ezekiel",
+      "heaven-and-earth",
+      "adam-to-noah",
+      "noah-to-abraham",
+      "jonah",
+      "exodus-overview-carmen-imes",
+      "introduction-to-the-hebrew-bible",
+      "art-of-biblical-words"
+    ]
+  }
+}

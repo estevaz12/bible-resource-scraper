@@ -1,0 +1,11 @@
+---
+description: Bible resource scraper CLI — workflow and conventions
+globs:
+  - src/**/*.js
+  - test/**/*.js
+  - eslint.config.js
+---
+
+- After substantive edits, run `npm run validate` (lint, Prettier check, `tsc --noEmit`, tests).
+- Use ESM only (`import` / `export`). Prefer injecting `fetcher` in crawlers so tests can stub HTTP.
+- Defaults and URLs live in `src/config.js`; optional env overrides are documented in `.env.example` (no dotenv wired by default).
