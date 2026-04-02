@@ -38,6 +38,12 @@ export function parseCli(argv) {
     .option('force', { type: 'boolean', default: false })
     .option('reset-index', { type: 'boolean', default: false })
     .option('no-merge', { type: 'boolean', default: false })
+    .option('keep-individual', {
+      type: 'boolean',
+      default: false,
+      describe:
+        'Keep per-URL PDFs under downloads/individual (default: delete after merge)',
+    })
     .option('verbose', { type: 'boolean', default: false })
     .strict()
     .help();
@@ -72,6 +78,7 @@ export function parseCli(argv) {
     force: parsed.force,
     resetIndex: parsed['reset-index'],
     noMerge: parsed['no-merge'],
+    keepIndividual: parsed['keep-individual'],
     verbose: parsed.verbose,
   };
 }

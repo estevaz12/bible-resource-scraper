@@ -146,6 +146,9 @@ async function main() {
       continue;
     }
     const entry = indexManager.getEntry(item.url);
+    if (entry?.localFile === null) {
+      continue;
+    }
     if (!entry?.localFile) {
       toDownload.push(item);
       continue;
@@ -198,10 +201,56 @@ async function main() {
     } catch {
       // combinedExists remains false
     }
+    /** @type {{ mergedRelPaths: string[] } | null} */
+    let buildResult = null;
     if (combinedExists) {
       await appendPdfs(newPaths, config.combinedPdfPath, logger);
     } else {
-      await buildFromAll(indexManager, config.combinedPdfPath, config.rootDir, logger);
+      buildResult = await buildFromAll(
+        indexManager,
+        config.combinedPdfPath,
+        config.rootDir,
+        logger,
+      );
+    }
+
+    if (!opts.keepIndividual) {
+      if (combinedExists) {
+        /** @type {Array<[string, { localFile: null }]>}
+         */
+        const pairs = [];
+        for (const { item, localPath } of successes) {
+          try {
+            await fs.unlink(localPath);
+            pairs.push([item.url, { localFile: null }]);
+          } catch (e) {
+            logger.warn(`Could not remove individual PDF ${localPath}: ${e}`);
+          }
+        }
+        await indexManager.patchEntries(pairs);
+      } else if (buildResult) {
+        const mergedSet = new Set(buildResult.mergedRelPaths);
+        const state = indexManager.getState();
+        /** @type {Array<[string, { localFile: null }]>}
+         */
+        const pairs = [];
+        for (const [url, entry] of Object.entries(state.entries)) {
+          if (
+            typeof entry.localFile !== 'string' ||
+            !entry.localFile ||
+            !mergedSet.has(entry.localFile)
+          ) {
+            continue;
+          }
+          try {
+            await fs.unlink(path.join(config.rootDir, entry.localFile));
+            pairs.push([url, { localFile: null }]);
+          } catch (e) {
+            logger.warn(`Could not remove individual PDF ${entry.localFile}: ${e}`);
+          }
+        }
+        await indexManager.patchEntries(pairs);
+      }
     }
   }
 

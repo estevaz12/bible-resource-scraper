@@ -85,6 +85,11 @@ export async function downloadBatch(opts) {
 
       if (!force && indexManager.has(item.url)) {
         const entry = indexManager.getEntry(item.url);
+        if (entry?.localFile === null) {
+          i += 1;
+          bar.update(i, { file: path.basename(localPath) });
+          return;
+        }
         if (entry?.localFile) {
           const abs = path.join(config.rootDir, entry.localFile);
           try {

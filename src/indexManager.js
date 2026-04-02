@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-/** @typedef {{ localFile: string, title: string, category: string, type: string, source: string, downloadedAt: string, fileSize: number }} IndexEntry */
+/** @typedef {{ localFile: string | null, title: string, category: string, type: string, source: string, downloadedAt: string, fileSize: number }} IndexEntry */
 
 /** @typedef {Record<string, IndexEntry>} Entries */
 
@@ -114,7 +114,38 @@ export function createIndexManager(indexPath, opts = {}) {
   }
 
   function getAllFiles() {
-    return Object.values(state.entries).map((e) => e.localFile);
+    return Object.values(state.entries)
+      .map((e) => e.localFile)
+      .filter((f) => typeof f === 'string' && f.length > 0);
+  }
+
+  /**
+   * @param {string} url
+   * @param {Partial<IndexEntry>} partial
+   */
+  async function updateEntry(url, partial) {
+    const cur = state.entries[url];
+    if (!cur) {
+      throw new Error(`updateEntry: unknown URL ${url}`);
+    }
+    state.entries[url] = { ...cur, ...partial };
+    await save();
+  }
+
+  /**
+   * @param {Array<[string, Partial<IndexEntry>]>} pairs
+   */
+  async function patchEntries(pairs) {
+    for (const [url, partial] of pairs) {
+      const cur = state.entries[url];
+      if (!cur) {
+        throw new Error(`patchEntries: unknown URL ${url}`);
+      }
+      state.entries[url] = { ...cur, ...partial };
+    }
+    if (pairs.length > 0) {
+      await save();
+    }
   }
 
   /** @param {string} section */
@@ -214,5 +245,7 @@ export function createIndexManager(indexPath, opts = {}) {
     reset,
     getState,
     getEntry,
+    updateEntry,
+    patchEntries,
   };
 }

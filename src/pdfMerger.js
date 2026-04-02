@@ -54,16 +54,24 @@ export async function appendPdfs(newPdfAbsPaths, combinedPdfPath, logger) {
  * @param {string} combinedPdfPath
  * @param {string} rootDir
  * @param {{ warn: (m: string) => void }} logger
+ * @returns {Promise<{ mergedRelPaths: string[] }>}
  */
 export async function buildFromAll(indexManager, combinedPdfPath, rootDir, logger) {
   const merged = await PDFDocument.create();
-  const files = indexManager.getAllFiles().map((f) => path.join(rootDir, f));
+  const relFiles = indexManager.getAllFiles();
+  const files = relFiles.map((f) => path.join(rootDir, f));
 
-  for (const abs of files) {
+  /** @type {string[]} */
+  const mergedRelPaths = [];
+
+  for (let i = 0; i < files.length; i++) {
+    const abs = files[i];
+    const rel = relFiles[i];
     try {
       const bytes = await fs.readFile(abs);
       const doc = await PDFDocument.load(bytes);
       await appendEntireSourcePdf(merged, doc);
+      mergedRelPaths.push(rel);
     } catch (e) {
       logger.warn(`Skipping corrupt PDF in rebuild: ${abs} (${e})`);
     }
@@ -72,6 +80,7 @@ export async function buildFromAll(indexManager, combinedPdfPath, rootDir, logge
   const out = await merged.save();
   await fs.mkdir(path.dirname(combinedPdfPath), { recursive: true });
   await fs.writeFile(combinedPdfPath, out);
+  return { mergedRelPaths };
 }
 
 /**
