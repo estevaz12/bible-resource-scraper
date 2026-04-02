@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Generated downloads (large PDFs; keep a local backup — not in git)
+downloads/
+
 # Logs & CLI output
 logs/
 *.log
